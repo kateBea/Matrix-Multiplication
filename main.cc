@@ -19,7 +19,7 @@ public:
 
     auto read() -> void;
 
-    // TODO: Implement matrix multiplication
+    [[nodiscard]] auto operator*(const Matrix& other) const -> Matrix;
 
 private:
     matrix_t m_matrix{};
@@ -94,6 +94,26 @@ auto Matrix::print_row( std::size_t index ) -> void {
     std::cout << " |\n";
 }
 
+auto Matrix::operator*(const Matrix& other) const -> Matrix {
+    bool is_multiplicable{ m_matrix[0].size() == other.m_matrix.size() };
+    if (!is_multiplicable) {
+        throw std::invalid_argument("Matrices cannot be multiplied due to incompatible dimensions.");
+    }
+
+    Matrix result{};
+    result.m_matrix.resize(m_matrix.size(), matrix_row_t(other.m_matrix[0].size()));
+
+    for (std::size_t col_index{}; col_index < m_matrix.size(); ++col_index) {
+        for (std::size_t row_index{}; row_index < other.m_matrix[0].size(); ++row_index) {
+            result.m_matrix[col_index][row_index] = 
+                m_matrix[col_index][row_index] * 
+                other.m_matrix[row_index][col_index];
+        }
+    }
+
+    return result;
+}
+
 auto usage() -> void {
     std::println("Usage: \n    ./main \nProgram expects no argments");
 }
@@ -107,13 +127,15 @@ auto main(int argc, char**) -> int {
     Matrix mata{};
     Matrix matb{};
 
+    std::println("\nMatrix A:");
     mata.read();
     
-    std::println("Printing column 2 of the matrix:");
-    mata.print_col(2);
+    std::println("\nMatrix B:");
+    matb.read();
 
-    std::println("Printing column 3 of the matrix:");
-    mata.print_col(3);
+    std::println("A * B");
+    Matrix result{ mata * matb };
+    result.print();
 
     std::println("Matrix multiplication app\n");
     return EXIT_SUCCESS;
